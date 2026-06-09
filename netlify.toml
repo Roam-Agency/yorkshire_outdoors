@@ -2,8 +2,8 @@
 [build]
   publish = "."
 
-# Enable Netlify Forms by adding name="booking" + data-netlify="true"
-# to the <form> in booking-enquiry.html when you go live (see README).
+# Netlify Forms is live: the booking form (booking-enquiry.html) posts to
+# Netlify with data-netlify="true" + a honeypot. Entries appear under Forms.
 
 [[redirects]]
   from = "/home"

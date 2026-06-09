@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Booking Enquiry | Yorkshire Outdoors</title>
 <meta name="description" content="Make a booking enquiry with Yorkshire Outdoors, or call 01845 537 766 — the fastest way to book your adventure.">
+<link rel="canonical" href="https://www.yorkshire-outdoors.co.uk/booking-enquiry.html">
+<meta name="theme-color" content="#2a3319">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Yorkshire Outdoors">
+<meta property="og:title" content="Booking Enquiry | Yorkshire Outdoors">
+<meta property="og:description" content="Make a booking enquiry with Yorkshire Outdoors, or call 01845 537 766 — the fastest way to book your adventure.">
+<meta property="og:url" content="https://www.yorkshire-outdoors.co.uk/booking-enquiry.html">
+<meta property="og:image" content="https://www.yorkshire-outdoors.co.uk/assets/images/clay.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -51,7 +63,7 @@
 </header>
 <div class="nav-scrim" aria-hidden="true"></div>
 <section class="page-hero">
-  <div class="page-hero__media"><div class="media-ph">IMAGE → assets/images/booking-hero.jpg</div></div>
+  <div class="page-hero__media"><img src="assets/images/quad-action.jpg" alt=""></div>
   <div class="wrap">
     <p class="breadcrumb">Booking Enquiry</p>
     <h1>Booking Enquiry</h1>
@@ -63,7 +75,9 @@
     <div class="form-card">
       <p class="eyebrow">Request a booking</p>
       <h2 style="font-size:var(--step-2);margin-bottom:1.25rem">Tell us about your day</h2>
-      <form id="booking-form" novalidate>
+      <form id="booking-form" name="booking" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="/booking-success.html">
+        <input type="hidden" name="form-name" value="booking">
+        <p class="hp-field"><label>Leave this field empty if you're human: <input name="bot-field"></label></p>
         <div class="field"><label for="name">Your name *</label><input id="name" name="name" required autocomplete="name"></div>
         <div class="field"><label for="email">Your email *</label><input id="email" name="email" type="email" required autocomplete="email"></div>
         <div class="field"><label for="phone">Your telephone *</label><input id="phone" name="phone" type="tel" required autocomplete="tel"></div>
@@ -86,7 +100,7 @@
       </form>
     </div>
     <div>
-      <div class="split__media"><div class="media-ph" style="aspect-ratio:3/4">booking-hero.jpg</div></div>
+      <div class="split__media"><img src="assets/images/4x4.jpg" alt="Land Rover Defender on the off-road course" loading="lazy" style="aspect-ratio:3/4;object-fit:cover"></div>
       <div class="form-card" style="margin-top:1.5rem">
         <h3 style="font-size:var(--step-1);text-transform:uppercase">Fastest way to book</h3>
         <p style="margin-top:0.5rem;color:var(--ink-soft)">Give us a call and we'll check availability and plan your day on the spot.</p>

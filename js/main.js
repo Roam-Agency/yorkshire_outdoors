@@ -18,13 +18,13 @@
   if (scrim) scrim.addEventListener('click', function () { setNav(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setNav(false); });
 
-  // On mobile, tapping a group label expands its sublist
+  // On mobile, tapping a group label expands/collapses its sublist (accordion)
   document.querySelectorAll('.primary-nav .has-sub > a').forEach(function (a) {
     a.addEventListener('click', function (e) {
-      if (window.matchMedia('(max-width: 1023px)').matches && a.getAttribute('href') === '#') {
+      var href = a.getAttribute('href') || '';
+      if (window.matchMedia('(max-width: 1023px)').matches && href.charAt(href.length - 1) === '#') {
         e.preventDefault();
-        var sub = a.parentNode.querySelector('.sub');
-        if (sub) sub.style.display = sub.style.display === 'block' ? 'none' : 'block';
+        a.parentNode.classList.toggle('open');
       }
     });
   });
@@ -57,18 +57,37 @@
     }, 1200);
   });
 
-  // ---- Booking form (demo: no backend yet) ----
+  // ---- Booking form → Netlify Forms (AJAX submit, stays on page) ----
+  //      Falls back to a normal POST (action="/booking-success.html") if JS is off.
   var form = document.querySelector('#booking-form');
   if (form) {
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (!form.reportValidity()) return;
       var status = document.querySelector('#form-status');
-      if (status) {
-        status.hidden = false;
-        status.textContent = 'Thanks — your enquiry is ready to send. (Demo form: connect Netlify Forms or Formspree to go live.) Prefer to talk now? Call 01845 537 766.';
-        status.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-      form.reset();
+      var btn = form.querySelector('button[type="submit"]');
+      if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
+      var body = new URLSearchParams(new FormData(form)).toString();
+      fetch('/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body
+      }).then(function (r) {
+        if (!r.ok) throw new Error('Bad response');
+        if (status) {
+          status.hidden = false;
+          status.textContent = 'Thanks — your enquiry has been sent. We’ll be in touch shortly. Prefer to talk now? Call 01845 537 766.';
+          status.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        form.reset();
+      }).catch(function () {
+        if (status) {
+          status.hidden = false;
+          status.textContent = 'Sorry — something went wrong sending your enquiry. Please call 01845 537 766 or email action@yorkshire-outdoors.co.uk.';
+        }
+      }).then(function () {
+        if (btn) { btn.disabled = false; btn.textContent = 'Send enquiry'; }
+      });
     });
   }
 })();

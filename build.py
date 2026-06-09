@@ -3,9 +3,46 @@
 Writes header/footer/call-bar consistently across every page so the demo
 stays in sync. Run:  python3 build.py
 """
-import os, html
+import os, html, datetime
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
+
+# Live site canonical base (Netlify → custom domain)
+BASE = "https://www.yorkshire-outdoors.co.uk"
+
+# Hero background image per experience slug
+EXP_HERO = {
+    "4x4-off-roading":        "assets/images/4x4.jpg",
+    "quad-biking":            "assets/images/quad-action.jpg",
+    "clay-pigeon-shooting":   "assets/images/clay.jpg",
+    "archery":                "assets/images/archery-wide.jpg",
+    "axe-throwing":           "assets/images/axe.jpg",
+}
+
+# Shared "more to explore" tiles shown at the foot of each experience page
+EXPLORE = [
+    ("4x4.jpg",     "4×4 Off-Roading",       "experiences/4x4-off-roading.html"),
+    ("quad.jpg",    "Quad Biking",           "experiences/quad-biking.html"),
+    ("clay.jpg",    "Clay Pigeon Shooting",  "experiences/clay-pigeon-shooting.html"),
+    ("archery.jpg", "Archery",               "experiences/archery.html"),
+    ("axe.jpg",     "Axe Throwing",          "experiences/axe-throwing.html"),
+    ("group.jpg",   "Corporate & Groups",    "corporate.html"),
+]
+
+# Every page on the site, for sitemap.xml
+SITE_PAGES = [
+    "", "experiences/4x4-off-roading.html", "experiences/quad-biking.html",
+    "experiences/clay-pigeon-shooting.html", "experiences/archery.html",
+    "experiences/axe-throwing.html", "corporate.html", "families.html",
+    "hen-stag.html", "about.html", "contact.html", "booking-enquiry.html",
+]
+
+def explore_tiles(prefix):
+    return "\n      ".join(
+        f'<a class="explore-tile" href="{prefix}{href}"><img src="{prefix}assets/images/{img}" '
+        f'alt="{label}" loading="lazy"><span>{label}</span></a>'
+        for img, label, href in EXPLORE
+    )
 
 NAV_ITEMS = """
       <ul>
@@ -104,6 +141,18 @@ def page(path, title, desc, body, prefix):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{desc}">
+<link rel="canonical" href="{BASE}/{path}">
+<meta name="theme-color" content="#2a3319">
+<link rel="icon" href="{prefix}assets/favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="{prefix}assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="{prefix}assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Yorkshire Outdoors">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="{BASE}/{path}">
+<meta property="og:image" content="{BASE}/assets/images/clay.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -126,9 +175,10 @@ def page(path, title, desc, body, prefix):
 
 
 # ---------- reusable content helpers ----------
-def page_hero(eyebrow, h1, p, media_label):
+def page_hero(eyebrow, h1, p, img, prefix=""):
+    """img is a root-relative path, e.g. 'assets/images/4x4.jpg'."""
     return f"""<section class="page-hero">
-  <div class="page-hero__media"><div class="media-ph">{media_label}</div></div>
+  <div class="page-hero__media"><img src="{prefix}{img}" alt=""></div>
   <div class="wrap">
     <p class="breadcrumb">{eyebrow}</p>
     <h1>{h1}</h1>
@@ -149,34 +199,25 @@ def final_cta(prefix, line="The quickest way to book is to call us — we'll hel
   </div>
 </section>"""
 
-def experience_page(slug, name, h1, hero_p, price, intro_paras, ticks, gallery_n=6):
+def experience_page(slug, name, h1, hero_p, price, intro_paras, ticks):
     prefix = "../"
-    body = page_hero("Experiences", h1, hero_p, f"VIDEO/IMAGE → assets for {name}")
-    # video band
+    body = page_hero("Experiences", h1, hero_p, EXP_HERO[slug], prefix)
     body += f"""
 <section class="section">
-  <div class="wrap split reveal">
-    <div>
-      <p class="eyebrow">{name}</p>
-      <h2 style="font-size:var(--step-3)">A VIP experience tailored to you</h2>
-      {''.join(f'<p style="margin-top:1rem;color:var(--ink-soft)">{para}</p>' for para in intro_paras)}
-      <ul class="ticks" style="margin-top:1.25rem">{''.join(f'<li>{t}</li>' for t in ticks)}</ul>
-      <p style="margin-top:1.25rem;font-family:var(--display);font-weight:800;font-size:var(--step-2);color:var(--moss-dark)">Prices from {price}</p>
-      <a class="btn btn--call btn--lg" style="margin-top:1rem" href="tel:01845537766">Call 01845 537 766 to book</a>
-    </div>
-    <div class="split__media">
-      <video muted loop playsinline controls poster="../assets/images/{slug}-poster.jpg" data-video="{slug}">
-        <source src="../assets/videos/{slug}.mp4" type="video/mp4">
-      </video>
-      <div class="media-ph" style="display:none">VIDEO → assets/videos/{slug}.mp4</div>
-    </div>
+  <div class="wrap prose reveal" style="max-width:760px;margin-inline:auto">
+    <p class="eyebrow">{name}</p>
+    <h2 style="font-size:var(--step-3)">A VIP experience tailored to you</h2>
+    {''.join(f'<p>{para}</p>' for para in intro_paras)}
+    <ul class="ticks">{''.join(f'<li>{t}</li>' for t in ticks)}</ul>
+    <p style="margin-top:1.25rem;font-family:var(--display);font-weight:800;font-size:var(--step-2);color:var(--moss-dark)">Prices from {price}</p>
+    <a class="btn btn--call btn--lg" style="margin-top:0.5rem" href="tel:01845537766">Call 01845 537 766 to book</a>
   </div>
 </section>
 <section class="section section--bone2">
   <div class="wrap">
-    <div class="center" style="margin-bottom:2rem"><p class="eyebrow">In the wild</p><h2 style="font-size:var(--step-2)">{name} gallery</h2></div>
-    <div class="gallery reveal">
-      {''.join(f'<div class="media-ph">{slug}-{i+1}.jpg</div>' for i in range(gallery_n))}
+    <div class="center" style="margin-bottom:2rem"><p class="eyebrow">More to explore</p><h2 style="font-size:var(--step-2)">Make a day of it</h2></div>
+    <div class="explore-grid reveal">
+      {explore_tiles(prefix)}
     </div>
   </div>
 </section>
@@ -239,7 +280,7 @@ print("Experience pages done.")
 corp_body = page_hero(
     "Corporate", "Corporate Days &amp; Team Building",
     "We specialise in unforgettable corporate experience days designed to engage, motivate and reward your team.",
-    "VIDEO → assets/videos/corporate.mp4")
+    "assets/images/team.jpg")
 corp_body += """
 <section class="section">
   <div class="wrap split reveal">
@@ -257,9 +298,7 @@ corp_body += """
       <a class="btn btn--call btn--lg" style="margin-top:1.25rem" href="tel:01845537766">Call 01845 537 766</a>
     </div>
     <div class="split__media">
-      <video muted loop playsinline controls poster="assets/images/corporate-poster.jpg" data-video="corporate">
-        <source src="assets/videos/corporate.mp4" type="video/mp4"></video>
-      <div class="media-ph" style="display:none">VIDEO → assets/videos/corporate.mp4</div>
+      <img src="assets/images/group.jpg" alt="A corporate team enjoying an away day at Yorkshire Outdoors" loading="lazy">
     </div>
   </div>
 </section>
@@ -300,7 +339,7 @@ page("corporate.html", "Corporate Days & Team Building | Yorkshire Outdoors",
 # ---------- FAMILIES ----------
 fam_body = page_hero("Families", "Family Experience Days",
     "Lay the foundations for a lifetime of excitement. Quad biking, clay shooting, archery, axe throwing — and even driving a Land Rover under expert supervision.",
-    "IMAGE → assets/images/families-hero.jpg")
+    "assets/images/family.jpg")
 fam_body += """
 <section class="section">
   <div class="wrap split reveal">
@@ -321,9 +360,9 @@ fam_body += """
   <div class="wrap">
     <div class="center" style="margin-bottom:2.5rem"><p class="eyebrow">Pick your activities</p><h2 style="font-size:var(--step-3)">Great for ages 10+</h2></div>
     <div class="cards cards--3 reveal">
-      <article class="card"><div class="card__media"><div class="media-ph">quad.jpg</div></div><div class="card__body"><h3>Quad Biking</h3><p>Junior-friendly trails with a private instructor.</p><a class="card__link" href="experiences/quad-biking.html">Discover</a></div></article>
-      <article class="card"><div class="card__media"><div class="media-ph">4x4.jpg</div></div><div class="card__body"><h3>Land Rover Driving</h3><p>Kids drive under close expert supervision.</p><a class="card__link" href="experiences/4x4-off-roading.html">Discover</a></div></article>
-      <article class="card"><div class="card__media"><div class="media-ph">archery.jpg</div></div><div class="card__body"><h3>Archery</h3><p>Steady aim, big smiles — a family favourite.</p><a class="card__link" href="experiences/archery.html">Discover</a></div></article>
+      <article class="card"><div class="card__media"><img src="assets/images/quad.jpg" alt="Junior quad biking with an instructor" loading="lazy"></div><div class="card__body"><h3>Quad Biking</h3><p>Junior-friendly trails with a private instructor.</p><a class="card__link" href="experiences/quad-biking.html">Discover</a></div></article>
+      <article class="card"><div class="card__media"><img src="assets/images/family-drive.jpg" alt="A child driving a Land Rover with an instructor" loading="lazy"></div><div class="card__body"><h3>Land Rover Driving</h3><p>Kids drive under close expert supervision.</p><a class="card__link" href="experiences/4x4-off-roading.html">Discover</a></div></article>
+      <article class="card"><div class="card__media"><img src="assets/images/archery.jpg" alt="Family archery on the field" loading="lazy"></div><div class="card__body"><h3>Archery</h3><p>Steady aim, big smiles — a family favourite.</p><a class="card__link" href="experiences/archery.html">Discover</a></div></article>
     </div>
   </div>
 </section>
@@ -336,7 +375,7 @@ page("families.html", "Family Experience Days | Yorkshire Outdoors",
 # ---------- HEN & STAG ----------
 hs_body = page_hero("Hen &amp; Stag Parties", "Planning a Hen or Stag Party?",
     "Make your pre-wedding celebration truly unforgettable. Combine our activities for maximum fun — set packages or a fully bespoke day.",
-    "VIDEO → assets/videos/hen-stag.mp4")
+    "assets/images/groups.jpg")
 hs_body += """
 <section class="section">
   <div class="wrap split reveal">
@@ -357,9 +396,9 @@ hs_body += """
   <div class="wrap">
     <div class="center" style="margin-bottom:2.5rem"><p class="eyebrow">Crowd-pleasers</p><h2 style="font-size:var(--step-3)">Popular party combinations</h2></div>
     <div class="cards cards--3 reveal">
-      <article class="card"><div class="card__media"><div class="media-ph">shoot-ride.jpg</div></div><div class="card__body"><h3>Shoot &amp; Ride</h3><p>Clay pigeon shooting plus quad biking — our most-booked combo.</p><a class="card__link" href="booking-enquiry.html">Enquire</a></div></article>
-      <article class="card"><div class="card__media"><div class="media-ph">triple.jpg</div></div><div class="card__body"><h3>The Triple</h3><p>4×4 driving, quads and clays for the full adrenaline day.</p><a class="card__link" href="booking-enquiry.html">Enquire</a></div></article>
-      <article class="card"><div class="card__media"><div class="media-ph">bespoke.jpg</div></div><div class="card__body"><h3>Bespoke Day</h3><p>Mix any activities and we'll build it around your group.</p><a class="card__link" href="booking-enquiry.html">Enquire</a></div></article>
+      <article class="card"><div class="card__media"><img src="assets/images/clay.jpg" alt="Clay pigeon shooting and quad biking combo" loading="lazy"></div><div class="card__body"><h3>Shoot &amp; Ride</h3><p>Clay pigeon shooting plus quad biking — our most-booked combo.</p><a class="card__link" href="booking-enquiry.html">Enquire</a></div></article>
+      <article class="card"><div class="card__media"><img src="assets/images/4x4.jpg" alt="4x4 driving, quads and clays day" loading="lazy"></div><div class="card__body"><h3>The Triple</h3><p>4×4 driving, quads and clays for the full adrenaline day.</p><a class="card__link" href="booking-enquiry.html">Enquire</a></div></article>
+      <article class="card"><div class="card__media"><img src="assets/images/group.jpg" alt="A group on a bespoke day out" loading="lazy"></div><div class="card__body"><h3>Bespoke Day</h3><p>Mix any activities and we'll build it around your group.</p><a class="card__link" href="booking-enquiry.html">Enquire</a></div></article>
     </div>
   </div>
 </section>
@@ -372,7 +411,7 @@ page("hen-stag.html", "Hen & Stag Parties | Yorkshire Outdoors",
 # ---------- ABOUT ----------
 about_body = page_hero("About", "About Yorkshire Outdoors",
     "The UK's leading outdoor adventure experience centre — 35+ years of delivering unforgettable days in the Yorkshire countryside.",
-    "IMAGE → assets/images/about-hero.jpg")
+    "assets/images/group.jpg")
 about_body += """
 <section class="section">
   <div class="wrap prose reveal" style="max-width:760px;margin-inline:auto">
@@ -408,7 +447,7 @@ page("about.html", "About Us | Yorkshire Outdoors",
 # ---------- CONTACT ----------
 contact_body = page_hero("Contact", "Contact Us",
     "The quickest way to book is to call us. We'll help you plan the perfect day and run it from start to finish.",
-    "IMAGE → assets/images/contact-hero.jpg")
+    "assets/images/landrover-2.jpg")
 contact_body += """
 <section class="section">
   <div class="wrap split reveal">
@@ -437,14 +476,16 @@ page("contact.html", "Contact Us | Yorkshire Outdoors",
 # ---------- BOOKING ENQUIRY ----------
 booking_body = page_hero("Booking Enquiry", "Booking Enquiry",
     "Craving adventure, need more details, or ready to take the leap? Fill in the form — or call us, the fastest way to book.",
-    "IMAGE → assets/images/booking-hero.jpg")
+    "assets/images/quad-action.jpg")
 booking_body += """
 <section class="section">
   <div class="wrap form-grid reveal">
     <div class="form-card">
       <p class="eyebrow">Request a booking</p>
       <h2 style="font-size:var(--step-2);margin-bottom:1.25rem">Tell us about your day</h2>
-      <form id="booking-form" novalidate>
+      <form id="booking-form" name="booking" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="/booking-success.html">
+        <input type="hidden" name="form-name" value="booking">
+        <p class="hp-field"><label>Leave this field empty if you're human: <input name="bot-field"></label></p>
         <div class="field"><label for="name">Your name *</label><input id="name" name="name" required autocomplete="name"></div>
         <div class="field"><label for="email">Your email *</label><input id="email" name="email" type="email" required autocomplete="email"></div>
         <div class="field"><label for="phone">Your telephone *</label><input id="phone" name="phone" type="tel" required autocomplete="tel"></div>
@@ -467,7 +508,7 @@ booking_body += """
       </form>
     </div>
     <div>
-      <div class="split__media"><div class="media-ph" style="aspect-ratio:3/4">booking-hero.jpg</div></div>
+      <div class="split__media"><img src="assets/images/4x4.jpg" alt="Land Rover Defender on the off-road course" loading="lazy" style="aspect-ratio:3/4;object-fit:cover"></div>
       <div class="form-card" style="margin-top:1.5rem">
         <h3 style="font-size:var(--step-1);text-transform:uppercase">Fastest way to book</h3>
         <p style="margin-top:0.5rem;color:var(--ink-soft)">Give us a call and we'll check availability and plan your day on the spot.</p>
@@ -480,5 +521,42 @@ booking_body += """
 page("booking-enquiry.html", "Booking Enquiry | Yorkshire Outdoors",
      "Make a booking enquiry with Yorkshire Outdoors, or call 01845 537 766 — the fastest way to book your adventure.",
      booking_body, "")
+
+
+# ---------- BOOKING SUCCESS (Netlify Forms redirect target) ----------
+success_body = page_hero("Booking Enquiry", "Thank you — enquiry received",
+    "Thanks for getting in touch. We've received your enquiry and we'll be back to you very soon.",
+    "assets/images/group.jpg")
+success_body += """
+<section class="section center">
+  <div class="wrap reveal" style="max-width:640px">
+    <p class="eyebrow">What happens next</p>
+    <h2 style="font-size:var(--step-3);margin-bottom:1rem">We'll be in touch shortly</h2>
+    <p class="lead" style="margin:0 auto 2rem">A member of the team will confirm availability and help you plan the perfect day. In a hurry? Calling is always the fastest way to lock in your date.</p>
+    <div class="hero__cta" style="justify-content:center">
+      <a class="btn btn--call btn--lg" href="tel:01845537766">Call 01845 537 766</a>
+      <a class="btn btn--moss btn--lg" href="index.html">Back to home</a>
+    </div>
+  </div>
+</section>"""
+page("booking-success.html", "Thank You | Yorkshire Outdoors",
+     "Thanks — your booking enquiry has been received. We'll be in touch shortly. Call 01845 537 766 for the fastest response.",
+     success_body, "")
+
+
+# ---------- SITEMAP ----------
+def write_sitemap():
+    today = datetime.date.today().isoformat()
+    urls = "\n".join(
+        f"  <url><loc>{BASE}/{p}</loc><lastmod>{today}</lastmod></url>" for p in SITE_PAGES
+    )
+    xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+           f"{urls}\n</urlset>\n")
+    with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
+        f.write(xml)
+    print("wrote sitemap.xml")
+
+write_sitemap()
 
 print("All pages generated.")
