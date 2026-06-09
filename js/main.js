@@ -18,13 +18,13 @@
   if (scrim) scrim.addEventListener('click', function () { setNav(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setNav(false); });
 
-  // On mobile, tapping a group label expands/collapses its sublist (accordion)
+  // On mobile the full menu is shown expanded, so the group's top link is just
+  // a heading (href="#"). Stop it jumping to the top of the page when tapped.
   document.querySelectorAll('.primary-nav .has-sub > a').forEach(function (a) {
     a.addEventListener('click', function (e) {
       var href = a.getAttribute('href') || '';
       if (window.matchMedia('(max-width: 1023px)').matches && href.charAt(href.length - 1) === '#') {
         e.preventDefault();
-        a.parentNode.classList.toggle('open');
       }
     });
   });

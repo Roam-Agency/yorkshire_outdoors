@@ -155,12 +155,15 @@ h1, h2, h3, h4 {
 .nav-toggle svg { width: 28px; height: 28px; }
 
 .primary-nav {
-  position: fixed; inset: var(--header-h) 0 0 auto;
+  position: fixed; top: var(--header-h); right: 0; left: auto;
   width: min(82vw, 340px);
+  height: calc(100vh - var(--header-h));
+  height: calc(100dvh - var(--header-h));
   background: var(--moss-dark);
   transform: translateX(100%); transition: transform .3s ease;
   padding: 1.5rem var(--gutter) calc(var(--callbar-h) + 2rem);
-  overflow-y: auto; border-left: 3px solid var(--hazard);
+  overflow-y: auto; -webkit-overflow-scrolling: touch;
+  border-left: 3px solid var(--hazard);
 }
 .primary-nav.open { transform: translateX(0); }
 .primary-nav a { display: block; color: var(--bone); font-family: var(--display); font-weight: 700;
@@ -171,15 +174,14 @@ h1, h2, h3, h4 {
 .nav-cta { margin-top: 1.5rem; }
 .nav-cta .btn { width: 100%; }
 
-/* Mobile nav: collapse submenus into tap-to-expand accordions */
+/* Mobile nav: show the FULL menu expanded — every page visible on open.
+   Each group's top link acts as a heading; its sub-links sit indented below.
+   (The duplicate gold group label is redundant here, so hide it.) */
 @media (max-width: 1023px) {
-  .primary-nav .has-sub > a { display: flex; align-items: center; justify-content: space-between; }
-  .primary-nav .has-sub > a::after {
-    content: "▾"; color: var(--hazard); font-size: 0.8em; transition: transform .2s ease;
-  }
-  .primary-nav .has-sub.open > a::after { transform: rotate(180deg); }
-  .primary-nav .sub { display: none; }
-  .primary-nav .has-sub.open > .sub { display: block; }
+  .primary-nav .nav-group-label { display: none; }
+  .primary-nav .has-sub > a { color: var(--hazard); }
+  .primary-nav .sub { display: block; }
+  .primary-nav .sub a { border-bottom: 1px solid rgba(243,239,230,0.08); }
 }
 
 .nav-scrim { position: fixed; inset: 0; background: rgba(0,0,0,0.45); opacity: 0; visibility: hidden;
