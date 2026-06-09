@@ -138,6 +138,9 @@ h1, h2, h3, h4 {
   background: var(--hazard); color: var(--moss-dark);
   display: grid; place-items: center; font-family: var(--display); font-weight: 800;
 }
+.brand-logo { height: 40px; width: auto; display: block; }
+@media (min-width: 768px) { .brand-logo { height: 48px; } }
+.site-footer .brand-logo { height: 44px; }
 
 .nav-toggle {
   background: none; border: 0; color: var(--bone); cursor: pointer;

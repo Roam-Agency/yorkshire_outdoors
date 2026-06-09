@@ -40,8 +40,7 @@ def header(p):
     return f"""<header class="site-header">
   <div class="wrap">
     <a class="brand" href="{p}index.html" aria-label="Yorkshire Outdoors home">
-      <span class="logo-mark">YO</span>
-      <span><strong>Yorkshire&#8209;Outdoors</strong><span>Exclusive Experiences</span></span>
+      <img class="brand-logo" src="{p}assets/images/logo-white.png" width="604" height="180" alt="Yorkshire Outdoors">
     </a>
     <button class="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="primary-nav">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
@@ -63,8 +62,7 @@ def footer(p):
   <div class="wrap footer-grid">
     <div>
       <a class="brand" href="{p}index.html" style="margin-bottom:1rem">
-        <span class="logo-mark">YO</span>
-        <span><strong>Yorkshire&#8209;Outdoors</strong><span>Exclusive Experiences</span></span>
+        <img class="brand-logo" src="{p}assets/images/logo-white.png" width="604" height="180" alt="Yorkshire Outdoors">
       </a>
       <p style="font-size:0.85rem;max-width:34ch">Open all year round. The UK's leading outdoor adventure experience centre — 4×4 off-road, clay pigeon &amp; quad biking days out.</p>
     </div>
