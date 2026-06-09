@@ -55,7 +55,11 @@
 
 /* ---- Reset ---- */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html {
+  scroll-behavior: smooth; -webkit-text-size-adjust: 100%;
+  /* keep in-page anchors clear of the sticky header */
+  scroll-padding-top: calc(var(--header-h) + 12px);
+}
 body {
   font-family: var(--body);
   font-size: var(--step-0);
@@ -64,6 +68,8 @@ body {
   background: var(--bone);
   /* leave room for the fixed mobile call bar */
   padding-bottom: var(--callbar-h);
+  /* guard against accidental horizontal scroll on small screens */
+  overflow-x: hidden;
 }
 img, video { max-width: 100%; display: block; height: auto; }
 a { color: inherit; text-decoration: none; }
@@ -164,6 +170,17 @@ h1, h2, h3, h4 {
 .primary-nav .nav-group-label { color: var(--hazard); font-size: var(--step--1); letter-spacing: 0.15em; margin-top: 1.25rem; }
 .nav-cta { margin-top: 1.5rem; }
 .nav-cta .btn { width: 100%; }
+
+/* Mobile nav: collapse submenus into tap-to-expand accordions */
+@media (max-width: 1023px) {
+  .primary-nav .has-sub > a { display: flex; align-items: center; justify-content: space-between; }
+  .primary-nav .has-sub > a::after {
+    content: "▾"; color: var(--hazard); font-size: 0.8em; transition: transform .2s ease;
+  }
+  .primary-nav .has-sub.open > a::after { transform: rotate(180deg); }
+  .primary-nav .sub { display: none; }
+  .primary-nav .has-sub.open > .sub { display: block; }
+}
 
 .nav-scrim { position: fixed; inset: 0; background: rgba(0,0,0,0.45); opacity: 0; visibility: hidden;
   transition: opacity .3s ease; z-index: 49; }
@@ -386,6 +403,24 @@ h1, h2, h3, h4 {
 @media (min-width: 700px) { .gallery { grid-template-columns: repeat(3, 1fr); } }
 @media (min-width: 1024px) { .gallery { grid-template-columns: repeat(4, 1fr); } }
 .gallery img, .gallery .media-ph { aspect-ratio: 1; object-fit: cover; border-radius: var(--radius); }
+
+/* explore tiles (captioned, linked) */
+.explore-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.85rem; }
+@media (min-width: 700px) { .explore-grid { grid-template-columns: repeat(3, 1fr); } }
+.explore-tile {
+  position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden;
+  border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.explore-tile img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+.explore-tile:hover img { transform: scale(1.05); }
+.explore-tile span {
+  position: absolute; inset: auto 0 0 0; padding: 0.85rem 0.9rem 0.7rem; color: var(--bone);
+  font-family: var(--display); font-weight: 700; text-transform: uppercase; font-size: 0.82rem;
+  letter-spacing: 0.02em; background: linear-gradient(transparent, rgba(29,32,20,0.88));
+}
+
+/* honeypot field for Netlify Forms spam protection */
+.hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
 /* reduced motion */
 @media (prefers-reduced-motion: reduce) {
