@@ -1,0 +1,11 @@
+# Netlify configuration — static site, no build step needed
+[build]
+  publish = "."
+
+# Enable Netlify Forms by adding name="booking" + data-netlify="true"
+# to the <form> in booking-enquiry.html when you go live (see README).
+
+[[redirects]]
+  from = "/home"
+  to = "/"
+  status = 301

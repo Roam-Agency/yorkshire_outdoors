@@ -1,0 +1,2 @@
+# Clean URLs (optional). Netlify serves .html automatically.
+/home   /index.html   301

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://www.yorkshire-outdoors.co.uk/sitemap.xml
