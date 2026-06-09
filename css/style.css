@@ -313,6 +313,16 @@ h1, h2, h3, h4 {
    FOOTER + mobile call bar
    ================================================================= */
 .site-footer { background: var(--moss-dark); color: rgba(243,239,230,0.85); padding-block: 3rem 2rem; }
+/* full-bleed image banner at the top of the footer (swap for a video clip later) */
+.footer-banner { position: relative; margin: -3rem 0 3rem; height: clamp(220px, 32vw, 360px); overflow: hidden;
+  border-bottom: 3px solid var(--hazard); }
+.footer-banner img { width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
+.footer-banner::after { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(42,51,25,0.25) 0%, rgba(42,51,25,0.45) 55%, var(--moss-dark) 100%); }
+.footer-banner__text { position: absolute; inset: auto 0 0 0; z-index: 1;
+  width: 100%; max-width: var(--maxw); margin-inline: auto; padding: 0 var(--gutter) 1.5rem; }
+.footer-banner__text .eyebrow { margin-bottom: 0.4rem; }
+.footer-banner__text h2 { color: var(--bone); font-size: var(--step-3); }
 .footer-grid { display: grid; gap: 2rem; }
 @media (min-width: 760px) { .footer-grid { grid-template-columns: 2fr 1fr 1fr; } }
 .site-footer h4 { color: var(--hazard); font-size: var(--step--1); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 1rem; }

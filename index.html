@@ -62,12 +62,10 @@
 <!-- ================= HERO ================= -->
 <section class="hero">
   <div class="hero__media">
-    <!-- Drop the real header clip in /assets/videos/ and swap the source below.
-         Falls back to a placeholder panel until then. -->
-    <video autoplay muted loop playsinline poster="assets/images/hero-poster.jpg" data-video="hero">
-      <source src="assets/videos/hero.mp4" type="video/mp4">
-    </video>
-    <div class="media-ph" style="display:none">HERO VIDEO &rarr; assets/videos/hero.mp4</div>
+    <!-- Header image until the hero film is ready. When it lands, drop it in
+         /assets/videos/hero.mp4 and swap this <img> for a <video> (use this
+         image as its poster). See assets/README.md. -->
+    <img src="assets/images/hero.jpg" alt="Clay pigeon shooting against a dramatic Yorkshire sky at Yorkshire Outdoors" fetchpriority="high">
   </div>
   <a class="play-badge" href="#intro" aria-label="Watch the film">
     <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M8 5v14l11-7z"/></svg>
@@ -283,6 +281,13 @@
 
 <!-- ================= FOOTER ================= -->
 <footer class="site-footer">
+  <div class="footer-banner">
+    <img src="assets/images/footer.jpg" alt="A group enjoying a day out in 50 acres of Yorkshire countryside" loading="lazy">
+    <div class="footer-banner__text">
+      <p class="eyebrow">Your adventure starts here</p>
+      <h2>50 acres of Yorkshire countryside</h2>
+    </div>
+  </div>
   <div class="wrap footer-grid">
     <div>
       <a class="brand" href="index.html" style="margin-bottom:1rem">

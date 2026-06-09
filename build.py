@@ -53,6 +53,13 @@ def header(p):
 
 def footer(p):
     return f"""<footer class="site-footer">
+  <div class="footer-banner">
+    <img src="{p}assets/images/footer.jpg" alt="A group enjoying a day out in 50 acres of Yorkshire countryside" loading="lazy">
+    <div class="footer-banner__text">
+      <p class="eyebrow">Your adventure starts here</p>
+      <h2>50 acres of Yorkshire countryside</h2>
+    </div>
+  </div>
   <div class="wrap footer-grid">
     <div>
       <a class="brand" href="{p}index.html" style="margin-bottom:1rem">
